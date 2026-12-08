@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2342">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הצעות מחיר">
+<title>PRO DRIVE LEASE – מערכת הצעות מחיר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{--navy:#0f2342;--navy2:#16305a;--orange:#f26a10;--orange2:#ff8a2b;--bg:#eef1f6;--line:#dde3ec;--text:#1b2433;--muted:#6b7689;--ok:#1a9a5b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Heebo,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font-family:inherit;font-size:15px}
+
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.side .brand{font-family:Montserrat,Arial;font-weight:900;font-size:23px;line-height:1;direction:ltr;text-align:right}
+.side .brand b{color:var(--orange)}
+.side .brand small{display:block;font-size:10px;letter-spacing:7px;margin-top:5px;color:#c9d3e6}
+.side .sub{font-size:13px;color:#9fb0cc;margin:4px 0 18px}
+.nav{background:none;border:0;color:#dbe4f3;text-align:right;padding:10px 12px;border-radius:9px;cursor:pointer}
+.nav:hover,.nav.on{background:var(--navy2);color:#fff}
+.nav.on{box-shadow:inset -3px 0 0 var(--orange)}
+.side .me{margin-top:auto;font-size:13px;color:#9fb0cc;border-top:1px solid #23406e;padding-top:12px}
+.side .me b{color:#fff;display:block;font-size:15px}
+
+.main{padding:22px 26px;min-width:0}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.topbar h1{font-size:22px;margin:0;flex:1;min-width:180px}
+.topbar h1 small{font-size:13px;color:var(--muted);font-weight:500;margin-right:8px}
+.btn{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn.primary{background:var(--orange);color:#fff}.btn.primary:hover{background:#dd5d08}
+.btn.wa.ready{background:#0d7a3c}
+.btn.wa{background:#1fa855;color:#fff;padding:11px 22px;font-size:16px}.btn.wa:hover{background:#178b45}
+.btn.dark{background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:wait}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.saved{font-size:13px;color:var(--ok);min-width:70px;text-align:left}
+.more{position:relative}
+.menu{display:none;position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,35,66,.18);padding:6px;min-width:220px;z-index:30}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:right;background:none;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--text)}
+.menu button:hover{background:#f3f6fb}
+.m-only{display:none}
+.warn{display:none;background:#fff4e5;border:1px solid #ffcf99;color:#8a4b00;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:14px}
+.warn.on{display:block}.warn a{color:var(--orange);font-weight:700}
+.bad{border-color:#e0434b!important;outline:2px solid #ffd0d3!important}
+
+.work{display:grid;grid-template-columns:minmax(340px,450px) minmax(0,1fr);gap:20px;align-items:start}
+.form,.previewWrap{min-width:0}
+.panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(15,35,66,.07);margin-bottom:14px}
+.panel h3{margin:0 0 12px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.panel h3:before{content:"";width:4px;height:16px;background:var(--orange);border-radius:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],input[type=tel],input[type=date],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fbfcfe;color:var(--text)}
+input:focus,textarea:focus,select:focus{outline:2px solid #ffd2b0;border-color:var(--orange)}
+textarea{resize:vertical;min-height:80px;line-height:1.55}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);margin-top:8px;cursor:pointer}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.drop{border:2px dashed #c6cfdd;border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;background:#fafbfd}
+.drop:hover,.drop.over{border-color:var(--orange);color:var(--orange)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumbs .t{position:relative;width:80px;height:60px;border-radius:8px;overflow:hidden;border:2px solid transparent}
+.thumbs .t.main{border-color:var(--orange)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .x{position:absolute;top:2px;left:2px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;line-height:20px;padding:0}
+.thumbs .star{position:absolute;bottom:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:6px;font-size:10px;padding:1px 5px;cursor:pointer}
+.plan{display:grid;grid-template-columns:1.3fr .9fr .8fr 1fr 26px;gap:6px;align-items:center;margin-bottom:6px}
+.plan input{padding:7px 6px;font-size:14px;min-width:0}
+.plan .del{background:none;border:0;color:#b24;cursor:pointer;font-size:16px}
+.planhead{display:grid;grid-template-columns:1.3fr .9fr .8fr 1fr 26px;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.star-plan{accent-color:var(--orange)}
+details.panel summary{cursor:pointer;font-weight:700;color:var(--navy);list-style:none}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary:after{content:" ▾";color:var(--muted)}
+details.panel[open] summary{margin-bottom:12px}
+
+.previewWrap{position:sticky;top:16px;background:#d9dee7;border-radius:14px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+.pvbar{display:flex;gap:6px;margin-bottom:10px;justify-content:center;flex-wrap:wrap}
+
+/* ===== מסמך ההצעה ===== */
+.doc{width:794px;margin:0 auto;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15);color:var(--text);transform-origin:top right;overflow:hidden}
+.hero{position:relative;height:292px;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#f1f3f7 70%,#e3e8ef 100%)}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .qn{position:absolute;top:14px;left:20px;font-size:14px;color:var(--muted);text-align:left;line-height:1.5}
+.hero .qn b{color:var(--navy)}
+.logo{position:relative;text-align:center;padding-top:20px;direction:ltr}
+.logo .w{font-family:Montserrat,Arial Black,Arial;font-weight:900;font-size:56px;line-height:.95;letter-spacing:-1px}
+.logo .w .p{color:var(--navy)}.logo .w .d{color:var(--orange)}
+.logo .l{font-family:Montserrat,Arial;font-weight:800;font-size:19px;letter-spacing:16px;color:var(--navy);margin-top:4px;padding-left:16px}
+.logo img{max-height:108px;max-width:70%}
+.slogan{position:relative;margin:10px auto 0;width:max-content;max-width:90%;background:var(--orange);color:#fff;font-weight:800;font-size:20px;padding:6px 34px;transform:skewX(-12deg)}
+.slogan span{display:inline-block;transform:skewX(12deg)}
+.icons{position:relative;display:flex;justify-content:center;margin-top:12px}
+.icons .ic{width:104px;text-align:center;font-weight:800;font-size:13px;line-height:1.2;color:var(--navy);border-left:1px solid #cdd4df;padding:0 4px}
+.icons .ic:last-child{border-left:0}
+.icons svg{width:30px;height:30px;display:block;margin:0 auto 5px;stroke:var(--navy);fill:none;stroke-width:1.8}
+.icons svg .o{stroke:var(--orange)}
+
+.body{padding:22px 34px 24px}
+.kicker{font-size:16px;color:var(--muted)}
+.kicker b{color:var(--navy)}
+.title{font-size:36px;font-weight:900;color:var(--navy);margin:2px 0 8px;line-height:1.15}
+.title small{font-weight:500;font-size:19px;color:var(--muted)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.chips span{background:#f1f4f9;border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-size:15px;font-weight:500}
+.chips span.hot{background:#fff1e7;border-color:#ffcfae;color:#c4500a;font-weight:700}
+.price{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:16px 28px 16px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.price:after{content:"";position:absolute;top:0;bottom:0;right:0;width:7px;background:var(--orange)}
+.price .lbl{font-size:15px;color:#c5d1e6}
+.price .big{font-size:48px;font-weight:900;line-height:1.05;color:var(--orange2)}
+.price .big small{font-size:16px;color:#fff;font-weight:500}
+.price .s{font-size:15px;color:#c5d1e6;margin-top:3px}
+.price .side2{text-align:left;font-size:15px;color:#c5d1e6;max-width:260px}
+.price .side2 b{display:block;font-size:24px;color:#fff}
+.plans{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.plans th{background:#f5f7fb;color:var(--muted);font-weight:500;padding:8px 12px;text-align:right}
+.plans td{padding:9px 12px;border-top:1px solid var(--line)}
+.plans tr.best td{background:#fff6ef;font-weight:700}
+.plans .m{font-weight:900;color:var(--navy);font-size:18px}
+.plans .tag{background:var(--orange);color:#fff;font-size:11px;border-radius:10px;padding:1px 8px;margin-right:6px}
+.gal{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:6px}
+.gal>div{border-radius:12px;overflow:hidden;background:#eef1f5;display:flex;align-items:center;justify-content:center;color:#9aa4b4;font-size:13px;height:141px}
+.gal .m{grid-row:span 2;height:290px}
+.gal .m.solo{grid-column:span 2;grid-row:auto;height:330px}
+.gal img{width:100%;height:100%;object-fit:cover}
+.sec{margin-top:16px;break-inside:avoid}
+.sec h4{margin:0 0 10px;font-size:20px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.sec h4:before{content:"";width:5px;height:18px;background:var(--orange);border-radius:2px}
+.checks{list-style:none;margin:0;padding:0;columns:2;column-gap:26px}
+.checks li{position:relative;padding:4px 28px 4px 0;font-size:16px;break-inside:avoid}
+.checks li:before{content:"✓";position:absolute;right:0;top:6px;width:20px;height:20px;border-radius:50%;background:#fff1e7;color:var(--orange);font-size:12px;font-weight:900;text-align:center;line-height:20px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts div{background:#f6f8fb;border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:15px;line-height:1.45}
+.opts div b{display:block;color:var(--orange);font-size:17px;margin-bottom:2px}
+.env{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.env div{display:flex;gap:9px;align-items:center;background:#f3f6fb;color:var(--navy);border:1px solid var(--line);font-weight:700;border-radius:11px;padding:11px 14px;font-size:15px}
+.env div:last-child:nth-child(odd){grid-column:span 2;justify-content:center}
+.env div:before{content:"★";color:var(--orange);font-size:15px}
+.notes{background:#fff7f1;border:1px solid #ffd9bf;border-radius:11px;padding:12px 16px;font-size:16px;white-space:pre-line}
+.promise{text-align:center;font-weight:900;color:var(--navy);font-size:22px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.promise span{color:var(--orange)}
+.small{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+.foot{background:var(--navy);color:#fff;padding:16px 34px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px}
+.foot .ag b{font-size:19px}
+.foot .ag .ph{direction:ltr;display:inline-block;color:#fff;background:var(--orange);border-radius:8px;padding:3px 12px;font-size:20px;font-weight:800;margin-right:12px}
+.foot .pro{font-family:Montserrat,Arial;font-weight:900;font-size:14px;opacity:.75;direction:ltr;white-space:nowrap}
+.foot .pro b{color:var(--orange)}
+
+/* רשימה */
+.listView{display:none}
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filters input{max-width:300px}
+.filters select{max-width:170px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stats div{background:#fff;border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:24px;color:var(--navy)}
+.qtable{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+.qtable th,.qtable td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;font-size:14px;vertical-align:middle}
+.qtable th{background:#f5f7fb;color:var(--muted);font-weight:500}
+.qtable select{width:auto;padding:4px 8px;font-size:13px}
+.st-draft{color:var(--muted)}.st-sent{color:#1662c4}.st-won{color:var(--ok)}.st-lost{color:#b24}
+.empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border-radius:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.busy{position:fixed;inset:0;background:rgba(15,35,66,.45);display:none;align-items:center;justify-content:center;z-index:19;color:#fff;font-size:18px;font-weight:700}
+.busy.on{display:flex}
+
+/* מובייל */
+@media (max-width:1100px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 12px;gap:4px;position:sticky;top:0;z-index:5}
+  .side .sub,.side .me{display:none}.side .brand{margin-left:auto;font-size:17px}
+  .work{grid-template-columns:1fr}
+  .previewWrap{position:static;max-height:none;padding:10px;overflow:hidden}
+  .main{padding:12px}
+  .stats{grid-template-columns:1fr 1fr}
+  .qtable .hide-m{display:none}
+}
+@media (max-width:760px){
+  .actions{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(15,35,66,.14);z-index:15;flex-wrap:nowrap}
+  .actions .btn.wa{flex:1;min-width:0;padding:14px 8px;font-size:16px}
+  .actions .btn.ghost{padding:12px 10px;font-size:14px}
+  .actions .more{flex:none}
+  .d-only,.saved{display:none}.m-only{display:inline-block}
+  .menu{top:auto;bottom:calc(100% + 8px);right:0;left:auto}
+  .main{padding-bottom:90px}
+}
+@media (max-width:560px){
+  .grid2{grid-template-columns:1fr}
+  .plan,.planhead{grid-template-columns:1.2fr .9fr .8fr 1fr 22px}
+}
+
+/* הדפסה */
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .side,.topbar,.form,.listView,.toast,.pvbar,.busy{display:none!important}
+  .app,.work{display:block}.main{padding:0}
+  .previewWrap{position:static;padding:0;background:none;max-height:none;overflow:visible}
+  .doc{box-shadow:none;width:210mm;transform:none!important;margin:0!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">PRO <b>DRIVE</b><small>LEASE</small></div>
+    <div class="sub">מערכת הצעות מחיר</div>
+    <button class="nav on" data-view="new">➕ הצעה חדשה</button>
+    <button class="nav" data-view="list">📁 ההצעות שלי</button>
+    <button class="nav" data-view="settings">⚙️ הגדרות</button>
+    <div class="me">מחובר כ־<b id="meName">אושר מזרחי</b></div>
+  </aside>
+
+  <main class="main">
+    <!-- ===== עורך ===== -->
+    <section id="editView">
+      <div class="topbar">
+        <h1><span id="hdr">הצעת מחיר חדשה</span><small id="qnum"></small></h1>
+        <div class="actions">
+          <span class="saved" id="savedMark"></span>
+          <button class="btn ghost m-only" id="viewBtn">👁 תצוגה</button>
+          <div class="more"><button class="btn ghost" id="moreBtn">⋯ עוד</button>
+            <div class="menu" id="menu">
+              <button id="saveBtn">💾 שמור עכשיו</button>
+              <button id="chatBtn">💬 פתח צ׳אט עם הלקוח</button>
+              <button id="copyTxt">📋 העתק טקסט לוואטסאפ</button>
+              <button id="imgBtn">🖼️ הורד כתמונה</button>
+              <button id="pdfBtn2">📄 הורד PDF</button>
+            </div></div>
+          <button class="btn ghost d-only" id="pdfBtn">📄 הורד PDF</button>
+          <button class="btn wa" id="waBtn">📲 שלח ללקוח</button>
+        </div>
+      </div>
+
+      <div class="work">
+        <div class="form">
+          <div class="warn" id="phoneWarn">⚠️ עדיין לא הוגדר מספר הטלפון שלך, ולכן הלקוח לא יראה איך לחזור אליך. <a href="#" id="goSettings">להוספה בהגדרות ←</a></div>
+          <div class="panel">
+            <h3>הלקוח</h3>
+            <div class="grid2">
+              <div><label>שם הלקוח</label><input type="text" id="client" placeholder="למשל: דני לוי"></div>
+              <div><label>טלפון הלקוח (לוואטסאפ)</label><input type="tel" id="cphone" placeholder="050-0000000"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>המחיר והמסלולים</h3>
+            <div class="planhead"><span>שם המסלול</span><span>מקדמה ₪</span><span>חודשים</span><span>חודשי ₪</span><span></span></div>
+            <div id="plans"></div>
+            <button class="btn ghost sm" id="addPlan">➕ הוסף מסלול</button>
+            <div class="hint">המסלול הראשון הוא הראשי ומופיע בגדול. כשיש כמה מסלולים, מופיעה בהצעה טבלת השוואה.</div>
+            <div style="margin-top:10px"><label>הסבר למקדמה</label><input type="text" id="downNote" value="לביצוע הזמנה, יורדת מהמחיר הכולל של הרכב"></div>
+            <div style="margin-top:10px"><label>שורה מתחת למחיר</label><input type="text" id="tag" value="התשלום החודשי הנמוך בישראל"></div>
+            <div class="grid2" style="margin-top:10px">
+              <div><label>תאריך ההצעה</label><input type="date" id="date"></div>
+              <div><label>בתוקף עד</label><input type="date" id="valid"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>הרכב</h3>
+            <div class="grid2">
+              <div><label>יצרן</label><input type="text" id="make" list="makes" placeholder="למשל: לינק אנד קו"></div>
+              <div><label>דגם</label><input type="text" id="model" placeholder="למשל: Helo 01"></div>
+              <div><label>רמת גימור</label><input type="text" id="trim" placeholder="לא חובה"></div>
+              <div><label>סוג הנעה</label>
+                <select id="fuel"><option value="">—</option><option>חשמלי</option><option>היברידי</option><option>פלאג־אין</option><option>בנזין</option><option>דיזל</option></select></div>
+              <div><label>שנת ייצור</label><input type="number" id="year" value="2027"></div>
+              <div><label>קילומטראז׳ (לרכב משומש)</label><input type="text" id="km" inputmode="numeric" placeholder="0"></div>
+              <div><label>טווח / צריכה (לא חובה)</label><input type="text" id="range" placeholder="למשל: טווח 520 ק״מ"></div>
+              <div><label>צבע (לא חובה)</label><input type="text" id="color" placeholder="למשל: לבן פנינה"></div>
+            </div>
+            <label class="chk"><input type="checkbox" id="isNew" checked> רכב חדש</label>
+            <datalist id="makes"><option>לינק אנד קו</option><option>BYD</option><option>MG</option><option>צ׳רי</option><option>ג׳ילי</option><option>טויוטה</option><option>יונדאי</option><option>קיה</option><option>סקודה</option><option>טסלה</option><option>שיאופנג</option><option>זיקר</option></datalist>
+          </div>
+
+          <div class="panel">
+            <h3>תמונות הרכב</h3>
+            <div class="drop" id="drop">📷 לחץ כאן או גרור תמונות של הרכב</div>
+            <input type="file" id="file" accept="image/*" multiple hidden>
+            <div class="thumbs" id="thumbs"></div>
+            <div class="hint">המסגרת הכתומה מסמנת את התמונה הראשית. בהצעה מוצגות עד 3 תמונות.</div>
+          </div>
+
+          <details class="panel">
+            <summary>✏️ תוכן ההצעה (הטבות, אפשרויות בסיום, מעטפת 360)</summary>
+            <label>🎁 חבילת ההטבות (שורה לכל הטבה)</label>
+            <textarea id="benefits" rows="7"></textarea>
+            <label style="margin-top:10px">בתום התקופה הלקוח יכול (שורה לכל אפשרות)</label>
+            <textarea id="options" rows="5"></textarea>
+            <label style="margin-top:10px">מעטפת 360 (שורה לכל סעיף)</label>
+            <textarea id="env" rows="5"></textarea>
+            <button class="btn ghost sm" id="resetContent" style="margin-top:8px">שחזר לתוכן ברירת המחדל</button>
+          </details>
+
+          <div class="panel">
+            <h3>הערה אישית ללקוח</h3>
+            <textarea id="notes" rows="3" placeholder="למשל: שמרתי לך את הרכב עד יום חמישי 🙂"></textarea>
+          </div>
+        </div>
+
+        <div class="previewWrap" id="pw">
+          <div class="pvbar"><span class="hint" style="margin:0;font-size:13px;color:var(--navy);font-weight:700">תצוגה מקדימה — כך הלקוח יראה את ההצעה</span></div>
+          <div class="doc" id="doc"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== רשימה ===== -->
+    <section class="listView" id="listView">
+      <div class="topbar"><h1>ההצעות שלי</h1><button class="btn primary" data-go="new">➕ הצעה חדשה</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="filters">
+        <input type="text" id="search" placeholder="🔍 חיפוש לפי לקוח, רכב או טלפון">
+        <select id="fStatus"><option value="">כל הסטטוסים</option><option value="draft">טיוטה</option><option value="sent">נשלחה</option><option value="won">נסגרה ✓</option><option value="lost">לא רלוונטי</option></select>
+      </div>
+      <div id="listBox"></div>
+    </section>
+
+    <!-- ===== הגדרות ===== -->
+    <section class="listView" id="settingsView">
+      <div class="topbar"><h1>הגדרות</h1></div>
+      <div class="panel" style="max-width:620px">
+        <h3>הפרטים שלך (יופיעו בכל הצעה)</h3>
+        <div class="grid2">
+          <div><label>שם הנציג</label><input type="text" id="sAgent"></div>
+          <div><label>טלפון</label><input type="tel" id="sPhone" placeholder="050-0000000"></div>
+          <div><label>תפקיד</label><input type="text" id="sRole" placeholder="יועץ ליסינג"></div>
+          <div><label>תוקף ההצעה (ימים)</label><input type="number" id="sDays" min="1"></div>
+        </div>
+        <button class="btn primary" id="saveSettings" style="margin-top:12px">שמור הגדרות</button>
+      </div>
+      <div class="panel" style="max-width:620px">
+        <h3>לוגו</h3>
+        <div class="hint" style="margin-bottom:8px">ברירת המחדל היא לוגו שבניתי מחדש. אפשר להעלות את קובץ הלוגו המקורי (עדיף PNG עם רקע שקוף).</div>
+        <input type="file" id="logoFile" accept="image/*">
+        <button class="btn ghost sm" id="logoReset" style="margin-top:8px">חזרה ללוגו המשוחזר</button>
+      </div>
+      <div class="panel" style="max-width:620px">
+        <h3>גיבוי</h3>
+        <div class="hint" style="margin-bottom:10px">ההצעות נשמרות בדפדפן הזה בלבד. כדאי לגבות מדי פעם, או להעביר אותן למחשב אחר.</div>
+        <button class="btn dark" id="backup">⬇️ הורד גיבוי</button>
+        <button class="btn ghost" id="restoreBtn">⬆️ שחזר מגיבוי</button>
+        <input type="file" id="restore" accept=".json" hidden>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy">מכין את הקובץ…</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
+const KEY='prodrive_quotes_v2', SET='prodrive_settings_v1', LOGO='prodrive_logo_v1', CNT='prodrive_counter_v1';
+const DEF = {
+  benefits:`אגרת רישוי ראשונה מתנה
+טיפול ראשון מתנה
+מצלמת דרך קדמית ואחורית בהרכבה עצמית
+אבזרים ומיגונים לפי דרישת הביטוח
+מערכת איתוראן – לפי דרישת הביטוח
+כבל טעינה ביתי (״כבל סבתא״) + כבל טעינה ציבורי
+מונית ספיישל מבית הלקוח ועד למסירת הרכב`,
+  options:`למכור לנו את הרכב בכפוף למחירון לוי יצחק ולצאת מהעסקה
+להחליף את הרכב לחדש ללא הגבלת יצרן או דגם
+למכור את הרכב בכל שלב בשוק החופשי ולצאת מהעסקה
+להמשיך את התשלום עד 60 תשלומים סה״כ
+להחליף את הרכב לאחר 60 חודשים בתנאים מעולים`,
+  env:`הצעה לביטוח אטרקטיבית של עד 50% הנחה
+מנהל אישי שמלווה אתכם בכל התהליך מא׳ ועד ת׳
+בדיקת זכאות בכל חברות המימון המובילות בישראל
+גב של חברה גדולה וותיקה שעומדת מאחוריכם
+האספקה הכי מהירה שיש`
+};
+const fields=['client','cphone','make','model','trim','fuel','year','km','range','color','downNote','tag','date','valid','benefits','options','env','notes'];
+let S = Object.assign({agent:'אושר מזרחי',phone:'',role:'יועץ ליסינג',days:7}, JSON.parse(store.getItem(SET)||'{}'));
+let logoData = store.getItem(LOGO)||'';
+let images=[], mainIdx=0, plans=[], currentId=null, qno='';
+
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lines=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const nf=n=>Number(n||0).toLocaleString('he-IL');
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const heDate=s=>s?new Date(s).toLocaleDateString('he-IL'):'';
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const load=()=>JSON.parse(store.getItem(KEY)||'[]');
+const STATUS={draft:'טיוטה',sent:'נשלחה',won:'נסגרה ✓',lost:'לא רלוונטי'};
+
+const ICON={
+ pct:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path class="o" d="M11 21 21 11"/><circle class="o" cx="11.5" cy="11.5" r="2"/><circle class="o" cx="20.5" cy="20.5" r="2"/></svg>',
+ coins:'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="9" rx="9" ry="3.5"/><path d="M7 9v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5V9M7 14v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5"/><path class="o" d="M5 27 27 5"/></svg>',
+ truck:'<svg viewBox="0 0 32 32"><path d="M9 9h12v12H9zM21 13h5l3 4v4h-8"/><circle cx="12" cy="23" r="2.3"/><circle cx="24" cy="23" r="2.3"/><path class="o" d="M2 12h5M3 16h4M2 20h5"/></svg>',
+ cal:'<svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 12h22M11 4v5M21 4v5"/><path class="o" d="M13 16h6l-3 4a3 3 0 1 1-3 3"/></svg>',
+ gift:'<svg viewBox="0 0 32 32"><rect x="5" y="12" width="22" height="6"/><path d="M7 18v10h18V18M16 12v16"/><path class="o" d="M16 12c-3-6-9-4-6-1 1 1 6 1 6 1zm0 0c3-6 9-4 6-1-1 1-6 1-6 1z"/></svg>',
+ swap:'<svg viewBox="0 0 32 32"><path d="M6 12h18l-4-4"/><path class="o" d="M26 20H8l4 4"/></svg>'
+};
+
+/* ---------- מסלולים ---------- */
+function drawPlans(){
+  $('plans').innerHTML=plans.map((p,i)=>`<div class="plan">
+   <input type="text" data-k="name" data-i="${i}" value="${esc(p.name)}" placeholder="${i?'מסלול '+(i+1):'מסלול ראשי'}">
+   <input type="number" inputmode="numeric" data-k="down" data-i="${i}" value="${esc(p.down)}">
+   <input type="number" inputmode="numeric" data-k="months" data-i="${i}" value="${esc(p.months)}">
+   <input type="number" inputmode="numeric" data-k="monthly" data-i="${i}" value="${esc(p.monthly)}">
+   ${i?`<button class="del" data-rm="${i}" title="הסר">✕</button>`:'<span></span>'}</div>`).join('');
+}
+$('plans').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){plans[t.dataset.i][t.dataset.k]=t.value;render()}});
+$('plans').addEventListener('click',e=>{if(e.target.dataset.rm){plans.splice(+e.target.dataset.rm,1);drawPlans();render()}});
+$('addPlan').onclick=()=>{const p=plans[0]||{};plans.push({name:'',down:p.down||0,months:60,monthly:''});drawPlans();render()};
+
+/* ---------- נתונים ---------- */
+function data(){const o={};fields.forEach(f=>o[f]=$(f).value);o.isNew=$('isNew').checked;o.images=images;o.mainIdx=mainIdx;o.plans=plans;return o}
+function fill(q){fields.forEach(f=>{$(f).value=q[f]??''});$('isNew').checked=q.isNew!==false;images=q.images||[];mainIdx=q.mainIdx||0;plans=q.plans&&q.plans.length?q.plans:[{name:'',down:0,months:36,monthly:''}];drawPlans()}
+
+/* ---------- הצגת ההצעה ---------- */
+function render(){
+  const d=data(), p=plans[0]||{}, down=+p.down||0;
+  const title=[d.make,d.model].filter(Boolean).join(' ');
+  const ord=images.length?[images[mainIdx],...images.filter((_,i)=>i!==mainIdx)]:[];
+  const icons=[['pct','100%<br>מימון'],down>0?['coins','מקדמה<br>נמוכה']:['coins','ללא<br>מקדמה'],['truck','אספקה<br>מהירה'],['cal','רכב חדש<br>כל 3 שנים'],['gift','חבילת<br>הטבות'],['swap','טרייד אין<br>אטרקטיבי']];
+  let gal='';
+  if(ord.length===1)gal=`<div class="gal"><div class="m solo"><img src="${ord[0]}"></div></div>`;
+  else if(ord.length===2)gal=`<div class="gal" style="grid-template-columns:1fr 1fr"><div style="height:240px"><img src="${ord[0]}"></div><div style="height:240px"><img src="${ord[1]}"></div></div>`;
+  else if(ord.length>2)gal=`<div class="gal"><div class="m"><img src="${ord[0]}"></div><div><img src="${ord[1]}"></div><div><img src="${ord[2]}"></div></div>`;
+  const multi=plans.filter(x=>x.monthly).length>1;
+  const chips=[d.isNew?'<span class="hot">רכב חדש</span>':'',d.fuel?`<span>${esc(d.fuel)}</span>`:'',(+String(d.km).replace(/\D/g,'')>0)?`<span>${esc(d.km)} ק״מ</span>`:'',d.year?`<span>שנת ${esc(d.year)}</span>`:'',d.color?`<span>${esc(d.color)}</span>`:'',d.range?`<span>${esc(d.range)}</span>`:'',p.months?`<span>${esc(p.months)} חודשים</span>`:'',d.valid?`<span class="hot">בתוקף עד ${heDate(d.valid)}</span>`:''].join('');
+
+  $('doc').innerHTML=`
+  <div class="hero">
+    <svg class="bg" viewBox="0 0 794 292" preserveAspectRatio="none"><defs><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa3b1"/><stop offset="1" stop-color="#6e7785"/></linearGradient><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a2b" stop-opacity="0"/><stop offset=".5" stop-color="#ff8a2b"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></linearGradient></defs><polygon points="716,0 794,0 794,104 660,104" fill="#0f2342"/><polygon points="680,0 706,0 650,104 624,104" fill="#f26a10"/><rect x="0" y="256" width="794" height="36" fill="url(#rd)"/><rect x="0" y="254" width="794" height="3" fill="url(#gl)"/><line x1="0" y1="274" x2="794" y2="274" stroke="#fff" stroke-width="4" stroke-dasharray="46 46" opacity=".8"/><polygon points="0,248 66,248 40,292 0,292" fill="#0f2342"/><polygon points="78,251 98,251 74,292 54,292" fill="#f26a10"/></svg>
+    <div class="qn">הצעה מס׳ <b>${esc(qno)}</b><br>${heDate(d.date)}</div>
+    <div class="logo">${logoData?`<img src="${logoData}" alt="PRO DRIVE LEASE">`:'<div class="w"><span class="p">PRO</span> <span class="d">DRIVE</span></div><div class="l">LEASE</div>'}</div>
+    <div class="slogan"><span>הדרך שלך לעסקת ליסינג מנצחת</span></div>
+    <div class="icons">${icons.map(([k,t])=>`<div class="ic">${ICON[k]}${t}</div>`).join('')}</div>
+  </div>
+  <div class="body">
+    <div class="kicker">${d.client?`הצעת מחיר אישית ל<b>${esc(d.client)}</b>`:'הצעת מחיר'}</div>
+    <div class="title">${esc(title)||'שם הרכב'}${d.trim?` <small>${esc(d.trim)}</small>`:''}</div>
+    <div class="chips">${chips}</div>
+    <div class="price">
+      <div><div class="lbl">החזר חודשי החל מ־</div>
+        <div class="big">${p.monthly?nf(p.monthly):'—'} ₪ <small>לחודש בלבד</small></div>
+        ${d.tag?`<div class="s">${esc(d.tag)}</div>`:''}</div>
+      <div class="side2">${down>0?`מקדמה<b>${nf(down)} ₪</b>${esc(d.downNote)}`:'<b>ללא מקדמה</b>מימון מלא'}</div>
+    </div>
+    ${multi?`<table class="plans"><tr><th>מסלול</th><th>מקדמה</th><th>תקופה</th><th>החזר חודשי</th></tr>${plans.filter(x=>x.monthly).map((x,i)=>`<tr class="${x===plans[0]?'best':''}"><td>${esc(x.name)||('מסלול '+(i+1))}${x===plans[0]?'<span class="tag">מומלץ</span>':''}</td><td>${+x.down?nf(x.down)+' ₪':'ללא'}</td><td>${esc(x.months)} חודשים</td><td class="m">${nf(x.monthly)} ₪</td></tr>`).join('')}</table>`:''}
+    ${gal}
+    ${lines(d.benefits).length?`<div class="sec"><h4>חבילת ההטבות הכלולה בעסקה</h4><ul class="checks">${lines(d.benefits).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    ${lines(d.options).length?`<div class="sec"><h4>בתום ${esc(p.months||36)} החודשים תוכלו</h4><div class="opts">${lines(d.options).map((x,i)=>`<div><b>0${i+1}</b>${esc(x)}</div>`).join('')}</div></div>`:''}
+    ${lines(d.env).length?`<div class="sec"><h4>אצלנו מעטפת 360</h4><div class="env">${lines(d.env).map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`:''}
+    ${d.notes.trim()?`<div class="sec"><h4>הערה אישית</h4><div class="notes">${esc(d.notes)}</div></div>`:''}
+    <div class="promise">התחייבות לעסקה <span>המשתלמת בישראל</span></div>
+    <div class="small">${d.valid?`ההצעה בתוקף עד ${heDate(d.valid)}. `:''}ההצעה כפופה לאישור חברת המימון ולתנאי העסקה. התמונות להמחשה בלבד.</div>
+  </div>
+  <div class="foot">
+    <div class="ag">${S.role?esc(S.role)+': ':''}<b>${esc(S.agent)}</b>${S.phone?`<span class="ph">${esc(S.phone)}</span>`:''}</div>
+    <div class="pro">PRO <b>DRIVE</b> LEASE</div>
+  </div>`;
+  $('qnum').textContent=qno;
+  renderThumbs();fit();changed();
+}
+function fit(){
+  const pw=$('pw'),doc=$('doc');doc.style.transform='';doc.style.marginBottom='';doc.style.marginRight='';
+  const avail=pw.clientWidth-(innerWidth<1100?20:32);
+  if(avail>0&&avail<794){const s=avail/794;doc.style.transform=`scale(${s})`;doc.style.marginBottom=`-${doc.offsetHeight*(1-s)}px`;doc.style.marginRight='0'}
+}
+addEventListener('resize',fit);
+
+/* ---------- תמונות ---------- */
+function renderThumbs(){$('thumbs').innerHTML=images.map((s,i)=>`<div class="t ${i===mainIdx?'main':''}"><img src="${s}"><button class="x" data-del="${i}">✕</button>${i!==mainIdx?`<button class="star" data-main="${i}">ראשית</button>`:''}</div>`).join('')}
+$('thumbs').onclick=e=>{const t=e.target.dataset;if(t.del!==undefined){const k=+t.del;images.splice(k,1);if(mainIdx>=images.length||k===mainIdx)mainIdx=0;else if(k<mainIdx)mainIdx--;render()}if(t.main!==undefined){mainIdx=+t.main;render()}};
+function shrink(file,max=1100,type='image/jpeg'){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL(type,.75))};img.src=r.result};r.readAsDataURL(file)})}
+async function addFiles(list){for(const f of list)if(f.type.startsWith('image/'))images.push(await shrink(f));render()}
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');addFiles(e.dataTransfer.files)};
+
+fields.forEach(f=>$(f).addEventListener('input',render));
+$('isNew').addEventListener('change',render);
+$('resetContent').onclick=()=>{['benefits','options','env'].forEach(k=>$(k).value=DEF[k]);render()};
+
+/* ---------- מצב: שינויים, שמירה אוטומטית ---------- */
+let dirty=false, quiet=false, autoT=null, pdfCache=null;
+function changed(){
+  if(quiet)return;
+  dirty=true;$('savedMark').textContent='';resetWa();
+  clearTimeout(autoT);autoT=setTimeout(()=>{if(dirty&&(currentId||$('client').value.trim()))save(null,true)},1500);
+}
+function hasContent(){return !!($('client').value.trim()||$('make').value.trim()||$('model').value.trim()||(plans[0]&&plans[0].monthly))}
+function guard(){ // לפני יציאה מההצעה
+  if(!dirty)return true;
+  if(currentId||$('client').value.trim()){save(null,true);return true}
+  return !hasContent()||confirm('ההצעה עוד לא נשמרה. לצאת בלי לשמור?');
+}
+addEventListener('beforeunload',e=>{if(!dirty)return;if(currentId||$('client').value.trim())save(null,true);else if(hasContent()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- מספור הצעות (מתאפס כל שנה) ---------- */
+function counter(){const y=new Date().getFullYear();let c;try{c=JSON.parse(store.getItem(CNT))}catch(_){c=null}
+  if(typeof c==='number')c={y,n:c};if(!c||c.y!==y)c={y,n:0};return c}
+function nextNo(){const c=counter(),n=c.n+1;return {y:c.y,n,str:`PD-${c.y}-${String(n).padStart(4,'0')}`}}
+
+/* ---------- שמירה ---------- */
+function save(status,silent){
+  const all=load(),old=all.find(x=>x.id===currentId);
+  if(!currentId){const n=nextNo();store.setItem(CNT,JSON.stringify({y:n.y,n:n.n}));qno=n.str;currentId=Date.now();$('qnum').textContent=qno}
+  const d=data();d.id=currentId;d.qno=qno;d.saved=new Date().toISOString();d.status=status||(old&&old.status)||'draft';
+  const i=all.findIndex(x=>x.id===d.id);if(i>=0)all[i]=d;else all.unshift(d);
+  try{store.setItem(KEY,JSON.stringify(all));dirty=false;$('hdr').textContent='עריכת הצעה';
+    $('savedMark').textContent='✓ נשמר';return true}
+  catch(e){toast('אין מספיק מקום בדפדפן – מחק הצעות ישנות או הורד גיבוי');return false}
+}
+$('saveBtn').onclick=()=>{closeMenu();if(save())toast('ההצעה נשמרה ✓')};
+
+function newQuote(){
+  if(!guard())return;
+  currentId=null;qno=nextNo().str;
+  const t=new Date(),v=new Date();v.setDate(v.getDate()+(+S.days||7));
+  quiet=true;
+  fill({year:t.getFullYear()+1,km:'',downNote:'לביצוע הזמנה, יורדת מהמחיר הכולל של הרכב',tag:'התשלום החודשי הנמוך בישראל',date:iso(t),valid:iso(v),...DEF,plans:[{name:'',down:0,months:36,monthly:''}]});
+  $('hdr').textContent='הצעת מחיר חדשה';show('new');render();quiet=false;dirty=false;$('savedMark').textContent='';resetWa();
+}
+function openQuote(id,dup){
+  if(!guard())return;
+  const q=load().find(x=>x.id===id);if(!q)return;
+  quiet=true;fill(q);
+  if(dup){currentId=null;qno=nextNo().str;$('client').value='';$('cphone').value='';$('notes').value='';const t=new Date(),v=new Date();v.setDate(v.getDate()+(+S.days||7));$('date').value=iso(t);$('valid').value=iso(v);$('hdr').textContent=`הצעה חדשה (שוכפלה מ-${q.qno||'הצעה קודמת'})`}
+  else{currentId=id;qno=q.qno||'';$('hdr').textContent='עריכת הצעה'}
+  show('new');render();quiet=false;dirty=!!dup;$('savedMark').textContent=dup?'':'✓ נשמר';resetWa();
+}
+
+/* ---------- רשימה ---------- */
+function renderList(){
+  const all=load(),q=$('search').value.trim().toLowerCase(),fs=$('fStatus').value;
+  const c=k=>all.filter(x=>x.status===k).length;
+  $('stats').innerHTML=`<div><b>${all.length}</b>סה״כ הצעות</div><div><b>${c('sent')}</b>נשלחו</div><div><b>${c('won')}</b>נסגרו</div><div><b>${all.length?Math.round(c('won')/all.length*100):0}%</b>אחוז סגירה</div>`;
+  const rows=all.filter(x=>(!fs||x.status===fs)&&(!q||[x.client,x.make,x.model,x.cphone,x.qno].join(' ').toLowerCase().includes(q)));
+  $('listBox').innerHTML=!rows.length?'<div class="empty">אין הצעות להצגה</div>':
+  `<table class="qtable"><tr><th class="hide-m">מס׳</th><th>לקוח</th><th>רכב</th><th>חודשי</th><th class="hide-m">תאריך</th><th>סטטוס</th><th></th></tr>${rows.map(x=>{const p=(x.plans||[])[0]||{};return `<tr>
+   <td class="hide-m">${esc(x.qno)}</td><td><b>${esc(x.client)||'—'}</b><div class="hint" style="margin:0" dir="ltr">${esc(x.cphone)}</div></td>
+   <td>${esc(x.make)} ${esc(x.model)}</td><td>${p.monthly?nf(p.monthly)+' ₪':'—'}</td><td class="hide-m">${heDate(x.date)}</td>
+   <td><select data-st="${x.id}" class="st-${x.status}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===x.status?'selected':''}>${v}</option>`).join('')}</select></td>
+   <td style="white-space:nowrap"><button class="btn dark sm" data-open="${x.id}">פתח</button> <button class="btn ghost sm" data-dup="${x.id}" title="שכפל ללקוח אחר">שכפל</button> <button class="btn ghost sm" data-rm="${x.id}" title="מחק">🗑</button></td></tr>`}).join('')}</table>`;
+}
+$('listBox').onclick=e=>{const t=e.target.dataset;if(t.open)openQuote(+t.open);if(t.dup)openQuote(+t.dup,true);
+  if(t.rm&&confirm('למחוק את ההצעה לצמיתות? אי אפשר לשחזר אותה.')){store.setItem(KEY,JSON.stringify(load().filter(x=>x.id!==+t.rm)));if(+t.rm===currentId)currentId=null;renderList()}};
+$('listBox').onchange=e=>{const id=+e.target.dataset.st;if(!id)return;const all=load();const x=all.find(z=>z.id===id);x.status=e.target.value;store.setItem(KEY,JSON.stringify(all));renderList()};
+$('search').oninput=renderList;$('fStatus').onchange=renderList;
+
+/* ---------- ניווט ---------- */
+function show(v){
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',n.dataset.view===v));
+  $('editView').style.display=v==='new'?'':'none';$('listView').style.display=v==='list'?'block':'none';$('settingsView').style.display=v==='settings'?'block':'none';
+  if(v==='list')renderList();if(v==='settings')loadSettings();if(v==='new'){fit();phoneWarn()}scrollTo(0,0);
+}
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{if(n.dataset.view==='new')newQuote();else{if(dirty&&(currentId||$('client').value.trim()))save(null,true);show(n.dataset.view)}});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=newQuote);
+function phoneWarn(){$('phoneWarn').classList.toggle('on',!S.phone)}
+$('goSettings').onclick=e=>{e.preventDefault();if(dirty&&(currentId||$('client').value.trim()))save(null,true);show('settings');setTimeout(()=>$('sPhone').focus(),50)};
+
+/* ---------- הגדרות ---------- */
+function loadSettings(){$('sAgent').value=S.agent;$('sPhone').value=S.phone;$('sRole').value=S.role;$('sDays').value=S.days}
+$('saveSettings').onclick=()=>{S={agent:$('sAgent').value.trim(),phone:$('sPhone').value.trim(),role:$('sRole').value.trim(),days:+$('sDays').value||7};store.setItem(SET,JSON.stringify(S));$('meName').textContent=S.agent;quiet=true;render();quiet=false;phoneWarn();toast('ההגדרות נשמרו ✓')};
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,900,'image/png').then(d=>{logoData=d;try{store.setItem(LOGO,logoData)}catch(_){}quiet=true;render();quiet=false;toast('הלוגו עודכן ✓')})};
+$('logoReset').onclick=()=>{logoData='';store.removeItem(LOGO);quiet=true;render();quiet=false;toast('חזרה ללוגו המשוחזר')};
+$('backup').onclick=()=>{const b=new Blob([JSON.stringify({quotes:load(),settings:S,counter:store.getItem(CNT),logo:logoData})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`גיבוי-הצעות-${iso(new Date())}.json`;a.click()};
+$('restoreBtn').onclick=()=>$('restore').click();
+$('restore').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{
+  const j=JSON.parse(t),inc=Array.isArray(j.quotes)?j.quotes:[];
+  if(!confirm(`לצרף ${inc.length} הצעות מהגיבוי? הצעות קיימות יישמרו, וכפולות יעודכנו לגרסה החדשה יותר.`))return;
+  const m=new Map(load().map(x=>[x.id,x]));inc.forEach(x=>{const o=m.get(x.id);if(!o||(x.saved||'')>(o.saved||''))m.set(x.id,x)});
+  store.setItem(KEY,JSON.stringify([...m.values()].sort((a,b)=>(b.saved||'').localeCompare(a.saved||''))));
+  if(j.settings&&!S.phone){S=Object.assign(S,j.settings);store.setItem(SET,JSON.stringify(S))}
+  if(j.counter){let a=counter(),b;try{b=JSON.parse(j.counter)}catch(_){b=null}if(typeof b==='number')b={y:a.y,n:b};if(b&&b.y===a.y&&b.n>a.n)store.setItem(CNT,JSON.stringify(b))}
+  if(j.logo&&!logoData){logoData=j.logo;try{store.setItem(LOGO,j.logo)}catch(_){}}
+  $('meName').textContent=S.agent;toast('הגיבוי שוחזר ✓');show('list')}catch(_){toast('הקובץ לא תקין')}});e.target.value=''};
+
+/* ---------- בדיקות לפני שליחה ---------- */
+function normPhone(v){let p=String(v||'').replace(/\D/g,'');if(/^9720/.test(p))p='972'+p.slice(4);else if(/^0/.test(p))p='972'+p.slice(1);else if(/^5\d{8}$/.test(p))p='972'+p;return /^9725\d{8}$/.test(p)?p:''}
+function bad(el,msg){el.classList.add('bad');el.focus();el.scrollIntoView({block:'center',behavior:'smooth'});toast(msg);setTimeout(()=>el.classList.remove('bad'),3500)}
+const agentOk=()=>!!S.phone||confirm('המספר שלך עוד לא מופיע בהצעה, אז הלקוח לא יראה איך לחזור אליך. לשלוח בכל זאת?');
+function validate(needPhone){
+  const m=$('plans').querySelector('[data-k="monthly"]');
+  if(!(+plans[0]?.monthly>0)){bad(m,'חסר החזר חודשי במסלול הראשי');return false}
+  if(!$('make').value.trim()&&!$('model').value.trim()){bad($('model'),'חסר שם הרכב');return false}
+  if(needPhone&&!normPhone($('cphone').value)){bad($('cphone'),'מספר הטלפון של הלקוח לא תקין');return false}
+  return true;
+}
+$('cphone').addEventListener('blur',()=>{const p=normPhone($('cphone').value);if(p){const l='0'+p.slice(3);$('cphone').value=l.slice(0,3)+'-'+l.slice(3)}});
+
+/* ---------- ייצוא ---------- */
+const fname=ext=>{const d=data();return `הצעת מחיר ${d.make} ${d.model}${d.client?' - '+d.client:''}.${ext}`.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ')};
+async function capture(){
+  if(!window.html2canvas||!window.jspdf)throw new Error('lib');
+  await document.fonts.ready;
+  const doc=$('doc'),tr=doc.style.transform,mb=doc.style.marginBottom;doc.style.transform='';doc.style.marginBottom='';
+  try{return await html2canvas(doc,{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1200})}
+  finally{doc.style.transform=tr;doc.style.marginBottom=mb}
+}
+async function makePdf(){
+  const c=await capture(),{jsPDF}=window.jspdf,w=210,h=c.height*w/c.width;
+  const pdf=new jsPDF({unit:'mm',format:[w,h],orientation:'p'});
+  pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h);return pdf.output('blob');
+}
+const makeImg=async()=>{const c=await capture();return new Promise(r=>c.toBlob(r,'image/jpeg',.9))};
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function busy(fn,printFallback){$('busy').classList.add('on');try{return await fn()}catch(e){
+  if(e.message==='lib'){if(printFallback){toast('אין חיבור לאינטרנט – פותח הדפסה (שמור כ-PDF)');window.print()}else toast('אין חיבור לאינטרנט – אי אפשר ליצור קובץ כרגע')}
+  else toast('משהו השתבש, נסה שוב');throw e}finally{$('busy').classList.remove('on')}}
+$('pdfBtn').onclick=()=>{closeMenu();if(!validate(false))return;busy(async()=>{dl(await makePdf(),fname('pdf'));save();toast('ה-PDF ירד ✓')},true).catch(()=>{})};
+$('pdfBtn2').onclick=()=>$('pdfBtn').click();
+$('imgBtn').onclick=()=>{closeMenu();if(!validate(false))return;busy(async()=>{dl(await makeImg(),fname('jpg'));save();toast('התמונה ירדה ✓')}).catch(()=>{})};
+
+function waText(){
+  const d=data(),p=plans[0]||{},down=+p.down||0;
+  return [
+    `שלום${d.client?' '+d.client.split(' ')[0]:''} 👋`,
+    `מצורפת הצעת המחיר ל*${d.make} ${d.model}${d.trim?' '+d.trim:''}* 🚗`,'',
+    `💰 החזר חודשי של *${nf(p.monthly)} ₪* בלבד`,
+    down>0?`מקדמה ${nf(down)} ₪ – ${d.downNote}`:'ללא מקדמה',
+    ...plans.slice(1).filter(x=>x.monthly).map(x=>`• ${x.name||'מסלול נוסף'}: ${nf(x.monthly)} ₪ ל-${x.months} חודשים${+x.down?` (מקדמה ${nf(x.down)} ₪)`:''}`),'',
+    [d.isNew?'רכב חדש':'',(+String(d.km).replace(/\D/g,'')>0)?`${d.km} ק״מ`:'',d.year].filter(Boolean).join(' | '),'',
+    '🎁 *חבילת ההטבות:*',...lines(d.benefits).map(x=>'✅ '+x),'',
+    `*בתום ${p.months||36} החודשים תוכלו:*`,...lines(d.options).map((x,i)=>`${i+1}. ${x}`),'',
+    '*אצלנו מעטפת 360*',...lines(d.env).map(x=>'☑️ '+x),'',
+    d.notes.trim(),
+    d.valid?`⏳ ההצעה בתוקף עד ${heDate(d.valid)}`:'',
+    'התחייבות לעסקה המשתלמת בישראל 🔝','',
+    `${S.agent}${S.phone?' | '+S.phone:''}`,'PRO DRIVE LEASE'
+  ].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n').trim();
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(_){return false}}
+$('copyTxt').onclick=async()=>{closeMenu();if(await copy(waText()))toast('הטקסט הועתק – הדבק בוואטסאפ');else prompt('העתק:',waText())};
+$('chatBtn').onclick=()=>{closeMenu();const ph=normPhone($('cphone').value);if(!ph){bad($('cphone'),'הזן טלפון תקין של הלקוח');return}
+  window.open(`https://wa.me/${ph}?text=${encodeURIComponent(waText())}`,'_blank');save()};
+
+/* ---------- שליחה ללקוח ---------- */
+const canShareFiles=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(_){return false}})();
+function resetWa(){pdfCache=null;const b=$('waBtn');if(b){b.textContent='📲 שלח ללקוח';b.classList.remove('ready')}}
+$('waBtn').onclick=()=>{
+  closeMenu();
+  if(canShareFiles){ // טלפון: שני שלבים כדי שהשיתוף לא ייחסם
+    if(pdfCache){
+      const file=pdfCache;copy(waText());
+      navigator.share({files:[file],text:waText()})
+        .then(()=>{save('sent');resetWa();toast('נשלח ✓ הטקסט גם הועתק – אפשר להדביק אותו מתחת לקובץ')})
+        .catch(e=>{if(e.name!=='AbortError')toast('השיתוף לא הצליח – נסה ״פתח צ׳אט עם הלקוח״ בתפריט ⋯')});
+      return;
+    }
+    if(!validate(false)||!agentOk())return;
+    busy(async()=>{const b=await makePdf();pdfCache=new File([b],fname('pdf'),{type:'application/pdf'});
+      const w=$('waBtn');w.textContent='✅ הקובץ מוכן – לחץ לשליחה';w.classList.add('ready');toast('הקובץ מוכן – לחץ שוב כדי לבחור את הלקוח בוואטסאפ')}).catch(()=>{});
+    return;
+  }
+  // מחשב: פותחים את החלון מיד (כדי שהדפדפן לא יחסום), מורידים PDF ומעבירים לצ׳אט של הלקוח
+  if(!validate(true)||!agentOk())return;
+  const ph=normPhone($('cphone').value),win=window.open('about:blank','_blank');
+  busy(async()=>{const b=await makePdf();dl(b,fname('pdf'));
+    const url=`https://wa.me/${ph}?text=${encodeURIComponent(waText())}`;
+    if(win){win.location.href=url;save('sent');toast('ה-PDF ירד – גרור אותו לצ׳אט שנפתח בוואטסאפ')}
+    else{save();toast('הדפדפן חסם את החלון – הקובץ ירד. השתמש ב״פתח צ׳אט עם הלקוח״')}
+  }).catch(()=>{if(win)win.close()});
+};
+
+/* ---------- תפריט ותצוגה בטלפון ---------- */
+function closeMenu(){$('menu').classList.remove('on')}
+$('moreBtn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('on')};
+document.addEventListener('click',e=>{if(!e.target.closest('.more'))closeMenu()});
+$('viewBtn').onclick=()=>$('pw').scrollIntoView({behavior:'smooth'});
+
+$('meName').textContent=S.agent;
+newQuote();
+document.fonts&&document.fonts.ready.then(fit);
+</script>
+</body>
+</html>
